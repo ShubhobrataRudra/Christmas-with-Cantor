@@ -1,0 +1,465 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Can one bit of feedback keep a continuous system safe? Explore the Cantor set, stochastic actuator errors and exact continuous-time trajectories.">
+<meta name="theme-color" content="#102e54">
+<title>Christmas with Cantor · One-bit feedback</title>
+<style>
+:root{--ink:#102d51;--muted:#526883;--line:#d9e2ed;--paper:#fff;--red:#bb2345;--crimson:#a11f3b;--blue:#1959ad;--bg:#f2f5fa;--serif:Georgia,"Times New Roman",serif;--sans:"Segoe UI",system-ui,-apple-system,sans-serif;font:15px/1.5 var(--sans);color:var(--ink);background:var(--bg);font-variant-numeric:tabular-nums}
+*{box-sizing:border-box}body,h1,h2,h3,p{margin:0}button,input,select{font:inherit;color:inherit}button,select,summary{cursor:pointer}button,a,input,summary,select{touch-action:manipulation}button,a{transition:color .15s,background .15s,border-color .15s}button{border:1px solid var(--line);background:white;border-radius:7px;display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:8px 13px;line-height:1.35;font-weight:600;font-size:13px}button:hover{border-color:#95afd1;background:#edf4ff}button:focus-visible,summary:focus-visible,input:focus-visible,a:focus-visible,select:focus-visible{outline:3px solid #648ef2;outline-offset:3px}
+button:disabled{opacity:.55;cursor:default}a{color:var(--blue);text-underline-offset:3px}.wrap{width:min(1160px,92%);margin:auto}.hero{position:relative;background:linear-gradient(100deg,#0b2343,#173e6b);color:white;overflow:hidden}.hero canvas{position:absolute;inset:0;pointer-events:none;width:100%;height:100%}.hero .wrap{position:relative;padding:32px 0 35px}.kicker{font-weight:650;font-size:11px;letter-spacing:2.4px;text-transform:uppercase;color:#c2d9f7;display:flex;gap:10px;align-items:center}.kicker:before{content:"";width:28px;height:2px;background:#ff7685}
+h1{font:normal clamp(42px,5.3vw,70px)/1.12 var(--serif);letter-spacing:-.04em;margin:11px 0 10px}h1 i{font-weight:normal;color:#c8e1ff;font-size:.78em;letter-spacing:-.045em}h1 span{color:#ff8d98}.hero p{font-size:16px;color:#ecf3ff;letter-spacing:.05px}.strip{background:white;border-bottom:1px solid var(--line)}.strip .wrap{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 0}.model{display:flex;align-items:center;gap:20px;flex-wrap:wrap}.math{font:italic 19px/1.4 var(--serif);white-space:nowrap}.model .math{padding-right:21px;border-right:1px solid var(--line)}.dim{color:var(--muted);font-size:13px}.tools{display:flex;align-items:center;gap:8px}.icon{width:16px;height:16px;display:inline-block;flex-shrink:0;stroke:currentColor;stroke-width:1.7;fill:none;stroke-linecap:round;stroke-linejoin:round;vertical-align:middle}.bare{border-color:transparent;background:none;color:var(--blue)}.primary{color:white;background:var(--blue);border:1px solid var(--blue);padding:10px 15px}.primary:hover{color:white;background:#124483;border-color:#124483}
+main.wrap{display:grid;grid-template-columns:306px minmax(0,1fr);gap:20px;padding:23px 0 0;align-items:start}.panel{background:var(--paper);border:1px solid var(--line);border-radius:13px;box-shadow:0 2px 4px #15396605;min-width:0}.padded{padding:21px 23px}.row{display:flex;justify-content:space-between;gap:12px;align-items:center}.section{display:flex;gap:6px;flex-direction:column}.controls{overflow:hidden}.controls .row:first-child{gap:8px}h2{font:normal 25px/1.2 var(--serif);letter-spacing:-.6px}h3{font-size:15px;font-weight:650}label,.label{font-size:14px;font-weight:580}.control{margin-top:21px}.control .row{min-height:31px}.control output,.numeral{min-width:48px;text-align:center;color:#154d99;background:#eef4ff;padding:4px 8px;border-radius:6px;font-weight:650;line-height:1.45;font-size:14px}.error-control output{background:#fff0f2;color:var(--red)}
+#x{width:88px;max-width:96px;background:white;border:1px solid #b8cae2;padding:5px 6px;height:34px}.warn{color:var(--crimson);font-size:12px;margin-top:5px}.ends{display:flex;justify-content:space-between;color:var(--muted);font-size:12px}input[type=range]{--tone:var(--blue);cursor:pointer;display:block;appearance:none;width:100%;margin:7px 0 4px;height:20px;border:0;background:transparent}
+input[type=range]::-webkit-slider-runnable-track{background:linear-gradient(to right,var(--tone) var(--pct),#e2e9f2 var(--pct));height:5px;border-radius:6px}input[type=range]::-webkit-slider-thumb{appearance:none;width:16px;height:16px;border-radius:50%;margin-top:-5.5px;background:var(--tone);border:2px solid white;box-shadow:0 0 0 1px var(--tone),0 1px 4px #123b7833}input[type=range]::-moz-range-track{height:5px;background:#dbe6f3;border-radius:5px}input[type=range]::-moz-range-progress{height:5px;background:var(--tone)}input[type=range]::-moz-range-thumb{border:2px solid white;box-shadow:0 0 0 1px var(--tone);background:var(--tone);border-radius:50%;width:13px;height:13px}
+#p{--tone:var(--red)}.presets{display:flex;gap:7px;margin-top:9px}.presets button{flex:1;font:16px var(--serif);padding:5px 3px;min-height:32px}.presets .chosen{border-color:#8face1;background:#eef5ff;color:var(--blue)}.tiny{font-size:12px;color:var(--muted)}.trial{border-top:1px solid var(--line);background:#f9fbfe;padding:17px 23px 18px}.trial button{width:100%}.trial p{font-size:12px;margin-top:10px;text-align:center;color:var(--muted)}.right{display:grid;gap:20px;min-width:0}.chartpanel{padding:21px 24px 17px}.legend{display:flex;align-items:center;gap:17px;flex-wrap:wrap;font-size:12px;color:#3b5371;margin-top:13px}.legend span{display:inline-flex;align-items:center;gap:7px}.legend i{display:inline-block;width:23px;border-top:3px solid #1b5bb2}.legend i.bad{border-top:2px dashed #ca2b50}.legend i.alt{border-top:2px dotted #78377d}.chartarea{position:relative;height:253px;margin:7px 0 0}.chartarea canvas{width:100%;height:100%;display:block}.bitarea{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:4px 0 7px}.bitarea .label{margin-right:7px;font-size:13px}.bitarea button{background:#f3f7fe;color:#225996;line-height:1.15;width:31px;height:30px;padding:0;font:600 14px var(--sans)}.bitarea button[aria-pressed=true]{color:#ab1937;border-color:#dd91a2;background:#fff1f3;text-decoration:line-through;text-decoration-thickness:1.4px}.bitarea button:hover{border-color:var(--red)}.bitarea .clear{color:var(--muted);background:none;border:0;font:12px var(--sans);width:auto;padding:0 5px;text-decoration:underline;text-underline-offset:3px}.note{font-size:13px;line-height:1.55;color:#435d7e}.note em{font-style:normal;color:var(--crimson);font-weight:600}.actions{display:flex;align-items:center;gap:6px}.stats{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;border-bottom:1px solid var(--line);margin-bottom:18px;padding:0 0 16px}.stat+.stat{border-left:1px solid var(--line);padding-left:20px}.stat span,.stat small{display:block}.stat span{color:var(--muted);font-size:12.5px;font-weight:540}.stat strong{font:normal 33px/1.3 var(--serif);color:#164f99;letter-spacing:-.6px}.stat:nth-child(3) strong{color:#ad2844}.stat small{font-size:11.5px;color:var(--muted)}.seg{display:flex;border:1px solid var(--line);background:#f4f7fb;border-radius:8px;padding:3px;gap:3px}.seg button{font-size:12px;padding:6px 10px;border:0;background:none;color:#465b76}.seg button[aria-pressed=true]{color:white;background:#173e73;box-shadow:0 1px 3px #00194414;border-radius:5px}.compareNote{margin-top:9px}
+.cantorpanel{grid-column:1/-1}.cantorpanel h2{margin-bottom:4px}.wideAction{white-space:nowrap}.treearea{margin:15px 0 3px;width:100%}.treearea canvas{width:100%;display:block;cursor:crosshair}.bandinfo{border-top:1px solid var(--line);padding-top:13px;margin-top:7px;display:flex;justify-content:space-between;gap:12px;align-items:baseline;flex-wrap:wrap}.bandinfo strong{color:var(--blue)}.lower{padding:16px 0 25px;text-align:center;font-size:12px;color:var(--muted)}.lower a{white-space:nowrap}.lower p{margin:5px 0}.check{font-size:12px;display:flex;align-items:center;gap:6px}
+dialog{border:0;border-radius:16px;color:var(--ink);box-shadow:0 16px 70px #07142740;max-width:min(700px,94vw);padding:0;width:700px;max-height:88vh;overscroll-behavior:contain}dialog::backdrop{background:#0f274871;backdrop-filter:blur(3px)}.modalHead{padding:19px 24px;border-bottom:1px solid var(--line);position:sticky;top:0;background:white;z-index:2}.modalBody{padding:5px 25px 25px;font-size:14px;line-height:1.65}.modalBody p{margin:9px 0;color:#324e6e}.modalBody h3{margin:20px 0 6px;font:normal 22px var(--serif)}.equation{padding:11px 14px;border-left:3px solid var(--blue);background:#f4f8ff;font:18px/1.55 var(--serif);overflow-wrap:anywhere}.modalBody li{margin:6px 0}.modalBody details{border-top:1px solid var(--line);margin-top:17px;padding-top:12px}.modalBody summary{font-weight:650}.modalBody a{overflow-wrap:anywhere}.matrix{margin-top:12px;width:100%;border-collapse:collapse;font-size:13px;text-align:left}.matrix th,.matrix td{padding:6px 5px;border-bottom:1px solid var(--line)}[hidden]{display:none!important}
+@media(max-width:930px){main.wrap{grid-template-columns:252px minmax(0,1fr);gap:14px}.wrap{width:95%}.padded,.chartpanel{padding:17px}.stat strong{font-size:28px}.stat+.stat{padding-left:10px}.charttitle{flex-wrap:wrap}.dim{font-size:12px}.seg button{padding:6px 8px}.hero .wrap{padding:29px 5px}.trial{padding:15px}.model{gap:12px}.model .math{padding-right:13px}.stat small{font-size:11px}.chartarea{height:216px}}
+@media(max-width:745px){.wrap{width:93%}.hero .wrap{padding:25px 0 30px}.hero p{font-size:14px;max-width:70%}.hero h1{font-size:clamp(34px,7.6vw,50px);max-width:78%}.kicker{font-size:9px;letter-spacing:1.8px}.kicker:before{width:17px}.strip .wrap{padding:9px 0}.strip .dim{display:none}.model .math{font-size:16px;padding:0;border:0}.strip button{font-size:12px;padding:7px 9px}.tools{gap:3px}.tools .icon{width:15px}main.wrap{display:flex;flex-direction:column;align-items:stretch;gap:14px;padding-top:14px}.right{display:block}.controls .padded{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px 20px}.controls .padded>.row,.xrow{grid-column:1/-1}.controls .control{margin:0}.xrow{display:grid;grid-template-columns:minmax(120px,1fr) auto;gap:4px 10px;align-items:center}.xrow input[type=range]{grid-column:1/-1;order:4}.xrow .warn{grid-column:1/-1}.xrow .presets{margin:0;gap:4px}.xrow .presets button{padding:6px 8px;font-size:14px}.xrow .ends{display:none}.trial{display:flex;align-items:center;gap:12px;padding:11px 16px}.trial button{width:auto;flex-shrink:0;font-size:12px;padding:9px 10px}.trial p{margin:0;text-align:left}h2{font-size:23px}.stat strong{font-size:27px}.stat span{font-size:12px}.stat small{font-size:11px}.stats{gap:5px}.chartarea{height:206px}.chartpanel .bitarea{gap:5px}.bitarea .label{width:100%}.bitarea button{width:28px}.cantorpanel .row{flex-wrap:wrap}.charttitle{gap:8px}.legend{gap:10px}.numeral,#x{font-size:13px;width:66px}.control label{font-size:13px}.control output{min-width:34px;padding:3px 6px;font-size:13px}.lower{padding-bottom:20px}.label{font-size:13px}.note{font-size:12.5px}.stat+.stat{padding-left:7px}}
+@media(max-width:480px){.hero h1{max-width:68%;font-size:39px;line-height:1.03;margin:13px 0 12px}.hero p{max-width:67%;font-size:13px}.hero .wrap{padding:21px 0 24px}.model .math{font-size:15px}.tools .bare{padding:5px}.tools .bare .icon{display:none}.stat strong{font-size:clamp(22px,6.2vw,27px)}.stats{grid-template-columns:1.06fr 1fr 1fr}.stat span{font-size:11px}.stat small{font-size:10.5px}.controls .padded{gap:10px 14px}.xrow .presets button{padding:5px 7px}.padded,.chartpanel{padding:15px}.chartpanel .charttitle h2{font-size:22px}.modalBody{padding:0 17px 18px}.modalHead{padding:14px 17px}.ends{font-size:11px}.trial p{font-size:11px}.hero canvas{opacity:.97}.control label{font-size:12px}.legend{font-size:11px}.bitarea button{width:26px}.tools .csv{font-size:0;gap:0}.tools .csv .icon{width:17px;height:17px}}
+@media(max-width:369px){.xrow .presets button{padding:4px}.control label{font-size:11px}.control .row{gap:3px}.controls .padded{gap:10px}.hero h1{font-size:34px}.stat strong{font-size:21px}.trial{flex-direction:column;gap:5px}.trial button{width:100%}.xrow{gap:5px}.kicker{letter-spacing:1.3px}}
+.threshold{display:grid;grid-template-columns:minmax(205px,26%) 1fr;gap:24px;margin-top:16px;padding-top:17px;border-top:1px solid var(--line);align-items:center}.threshold .row{flex-wrap:nowrap}.threshold .row output{color:var(--blue);font-weight:700}.threshold p{font-size:13px}.threshold strong{color:var(--blue)}.threshold .low{color:var(--red)}.threshold h3{margin-bottom:3px}
+@media(max-width:745px){.threshold{grid-template-columns:1fr;gap:9px}.threshold .row{flex-wrap:nowrap}.stat span{min-height:2.7em;display:flex;align-items:end}.chartarea{height:202px}}
+</style>
+</head>
+<body>
+<header class="hero">
+<canvas id="sky" aria-hidden="true"></canvas>
+<div class="wrap">
+<div class="kicker">Continuous-time control</div>
+<h1>Christmas <i>with</i> <span>Cantor</span></h1>
+<p>Can one bit of feedback keep a continuous system safe?</p>
+</div>
+</header>
+<div class="strip"><div class="wrap">
+<div class="model"><span class="math" aria-label="x dot equals natural log of three times x minus v">ẋ = (ln 3)(x − v)</span><span class="dim">Binary input &nbsp;·&nbsp; 1 s hold &nbsp;·&nbsp; Safe range [0, 1]</span></div>
+<div class="tools"><button class="bare" id="method"><svg class="icon" viewBox="0 0 24 24"><path d="M12 6Q8 3 2 5V19Q8 17 12 20Q16 17 22 19V5Q16 3 12 6V20"/></svg>How it works</button>
+<button id="export" class="csv" aria-label="Export data as CSV" title="Export data as CSV"><svg class="icon" viewBox="0 0 24 24"><path d="M12 3V16M6 10L12 16L18 10M3 16V21H21V16"/></svg>Export CSV</button></div>
+</div></div>
+<main class="wrap">
+<aside class="panel controls">
+<div class="padded">
+<div class="row"><h2>Experiment</h2><button class="bare" id="reset"><svg class="icon" viewBox="0 0 24 24"><path d="M3 4V10H9M3 10A9 9 0 1 1 5 18"/></svg>Reset</button></div>
+<div class="control xrow">
+<div class="row"><label for="x">Initial state <i>x₀</i></label><input id="x" class="numeral" value="1/4" maxlength="22" spellcheck="false" aria-describedby="warning"></div>
+<div id="warning" role="alert" class="warn" hidden>Enter a decimal or fraction in [0, 1]. Use at most 9 digits per part.</div>
+<input type="range" min="0" max="1000" value="250" id="position" aria-label="Initial state in thousandths">
+<div class="ends"><span>0</span><span>1</span></div>
+<div class="presets" aria-label="Exact initial states"><button data-x="1/4" title="Periodic orbit">1/4</button><button data-x="1/3" title="Cantor endpoint">1/3</button><button data-x="1/2" title="Central gap">1/2</button><button data-x="3/4" title="Periodic orbit">3/4</button></div>
+</div>
+<div class="control"><div class="row"><label for="n">Horizon <i>T</i></label><output for="n" id="nv"></output></div>
+<input type="range" min="1" max="10" value="6" id="n"><div class="ends"><span>1 s</span><span>10 s</span></div></div>
+<div class="control error-control">
+<div class="row"><label for="p">Bit-flip risk <i>p</i></label><output for="p" id="pv"></output></div>
+<input type="range" min="0" max="50" step="1" value="5" id="p"><div class="ends"><span>0%</span><span>50% per hold</span></div>
+</div></div>
+<div class="trial">
+<button class="primary" id="run"><svg class="icon" viewBox="0 0 24 24"><path d="M4 18V6M10 18V11M16 18V3M22 18V9" stroke-width="3"/></svg>Run 10,000 trials</button>
+<p id="mc" aria-live="polite">Compare simulation with the exact probability.</p>
+</div></aside>
+<section class="panel chartpanel">
+<div class="stats" aria-live="polite">
+<div class="stat"><span>Safety probability</span><strong id="prob"></strong><small id="probHint"></small></div>
+<div class="stat"><span>Viable intervals</span><strong id="pieces"></strong><small id="len"></small></div>
+<div class="stat"><span>Failure probability</span><strong id="risk"></strong><small id="riskHint"></small></div>
+</div>
+<div class="row charttitle"><h2>Continuous trajectory</h2>
+<div class="seg"><button id="clock" aria-pressed="true">Fixed clock</button><button id="event" aria-pressed="false">Compare switching</button></div></div>
+<div class="legend"><span><i></i>No errors</span><span id="legendRed"><i class="bad"></i><span id="redName"></span></span><span id="eventName" hidden><i class="alt"></i>Event-triggered</span></div>
+<div class="chartarea"><canvas id="path" role="img" aria-label="Continuous state against time"></canvas></div>
+<div id="bits" class="bitarea"></div>
+<p class="note" id="outcome" aria-live="polite"></p>
+<p class="note compareNote" id="comparison" hidden></p>
+</section>
+<section class="panel padded cantorpanel">
+<div class="row"><div><h2>Where can we start?</h2><p class="note">Each row shows which starts can remain in [0, 1] with error-free commands through that step. Select a band to try a starting point.</p></div>
+<button id="pick" class="wideAction">Pick a viable state</button></div>
+<div class="treearea"><canvas id="bands" role="img" aria-label="Backward reachable sets from time zero to the selected horizon"></canvas></div>
+<div class="bandinfo"><span class="note" id="membership"></span><span class="note" id="forever"></span></div>
+<div class="threshold">
+<div><div class="row"><label for="confidence">Required confidence ε</label><output id="eps" for="confidence"></output></div>
+<input type="range" id="confidence" min="1" max="100" step="1" value="70"><div class="ends"><span>1%</span><span>100%</span></div></div>
+<div aria-live="polite"><h3>Which set stays invariant at sampling times?</h3><p class="note" id="decision"></p></div>
+</div>
+</section>
+</main>
+<footer class="wrap lower"><p>Inspired by Gao, Johansson &amp; Xie, <a href="https://doi.org/10.1109/TAC.2020.3018438" target="_blank" rel="noopener">Computing Probabilistic Controlled Invariant Sets</a>, IEEE TAC (2021).</p>
+<p>This continuous-time Cantor example is an independent teaching illustration.</p></footer>
+<dialog id="theory" aria-labelledby="theoryTitle"><div class="row modalHead"><h2 id="theoryTitle">How it works</h2><button id="close">Close</button></div>
+<div class="modalBody">
+<h3>A one-bit actuator</h3>
+<p>Imagine a controller with two commands, 0 and 1. It samples the exact state once a second. A transmission error independently flips each command with probability <i>p</i> before the actuator holds the received bit <i>v</i> for the whole second. The goal is to remain in the closed interval <i>Q</i> = [0, 1] at every instant.</p>
+<div class="equation">ẋ = (ln 3) (x − v), &nbsp; v ∈ {0, 1}<br>x(k + s) = v + (x<sub>k</sub> − v) 3<sup>s</sup>, &nbsp; 0 ≤ s ≤ 1</div>
+<p>Time is in seconds and the growth rate is ln 3 per second. With <i>v</i> = 0 the state increases or stays at zero. With <i>v</i> = 1 it decreases or stays at one. Each segment is monotone, so checking both endpoints certifies the entire hold.</p>
+<h3>When does a command work?</h3>
+<p>One second later, <i>x</i><sub>k+1</sub> = 3<i>x</i><sub>k</sub> − 2<i>v</i>. Only 0 works in [0, 1/3] and only 1 works in [2/3, 1]. Neither works in the open middle third. In that gap the display uses the command that delays exit, choosing 0 at the midpoint.</p>
+<div class="equation">K₀ = Q, &nbsp; K<sub>n+1</sub> = K<sub>n</sub>/3 ∪ (K<sub>n</sub> + 2)/3</div>
+<p>Working backwards leaves 2<sup>n</sup> intervals of length 3<sup>−n</sup>. Their intersection over all horizons is the middle-third Cantor set <i>C</i>. With perfect actuation, it is the maximal controlled-invariant set at sampling times. Between samples the path can cross a Cantor gap whilst remaining in <i>Q</i>.</p>
+<h3>Exact stochastic safety</h3>
+<p>Choose the safer bit at every sample. Since 0 ≤ <i>p</i> ≤ 1/2, every viable step succeeds with probability 1 − <i>p</i>. Any wrong bit forces exit in that hold. The dynamic programming recursion therefore simplifies to</p>
+<div class="equation">V<sub>N</sub>(x) = 𝟙<sub>K<sub>N</sub></sub>(x) (1 − p)<sup>N</sup>, &nbsp; T = N seconds.</div>
+<p><i>K</i><sub>N</sub> is the finite-horizon viable set relative to <i>Q</i>. Safety forever in <i>Q</i> has probability zero for every start if <i>p</i> &gt; 0. Viability for a fixed horizon does not imply invariance of <i>K</i><sub>N</sub> itself.</p>
+<p>The red curve forces one chosen error as a counterfactual, even at 0% risk. The probability and Monte Carlo trials always use the slider setting. A boundary touch is safe. The reported exit time is the infimum of times outside <i>Q</i>. Trajectories stop at first exit.</p>
+<h3>Why the confidence threshold matters</h3>
+<p>Following Definition 3 of the paper, a set <i>S</i> inside <i>Q</i> is an <i>N</i>-step probabilistic controlled invariant set (PCIS) at confidence ε if each start in <i>S</i> admits a policy keeping all <i>N</i> subsequent samples in <i>S</i> with probability at least ε.</p>
+<p>For positive ε, this requires at least one successor in <i>S</i> from every point of <i>S</i>. Iterating that condition puts <i>S</i> inside <i>C</i>. From each point of <i>C</i> exactly one applied bit stays in <i>C</i> at the next tick. Thus <i>C</i> itself is the largest such set when ε ≤ (1 − p)<sup>N</sup>. Above that threshold no nonempty set qualifies. The guarantee of continuous safety applies to [0, 1]. Membership in <i>C</i> is tested at clock ticks only.</p>
+<h3>What changes with continuous sensing?</h3>
+<p>Try <i>x₀</i> = 1/2 and choose “Compare switching”. With ideal actuation and continuous sensing, start with 0 below or at 1/2, otherwise 1. Switch to 1 at 3/4 and back to 0 at 1/4. Endpoints can be held fixed. The first switch may occur between clock ticks. This controller keeps every initial state in <i>Q</i> safe. The statistics above the graph always refer to the fixed clock.</p>
+<details open><summary>Numerical checks and reference</summary>
+<p>For <i>x₀</i> = 1/4 the nominal samples alternate between 1/4 and 3/4. A reversal of bit 3 reaches zero at 2 + ln(4/3)/ln 3 ≈ 2.261860 s. At 5% error risk, six-second safety is 0.95⁶ = 0.735091890625. These values, the flow identity and the first two backward steps were checked in Wolfram Language.</p>
+<p>The app uses exact rational comparisons for sampled states, analytic crossings and independent random draws in the simulation. The fine bands are limited by pixel resolution. CSV exports the fixed-clock calculations and the displayed trajectories.</p>
+<p>Y. Gao, K. H. Johansson and L. Xie, <a target="_blank" rel="noopener" href="https://people.kth.se/~kallej/papers/hybrid_tac21gao.pdf">Computing Probabilistic Controlled Invariant Sets</a>, IEEE Transactions on Automatic Control 66(7), 3138–3151 (2021). The discrete-time safety recursion in Section II, equation (1), and the invariant-set test in Section III, Definition 3, motivate this example. The plant, error model and continuous-sensing comparison are independent of the paper’s numerical examples.</p></details>
+</div></dialog>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+function canvas(id){
+  const c=$(id), b=c.getBoundingClientRect(), d=Math.min(3,window.devicePixelRatio||1);
+  c.width=Math.round(b.width*d);c.height=Math.round(b.height*d);
+  const g=c.getContext('2d');g.scale(d,d);return [g,b.width,b.height];
+}
+function randomSeed(seed){return ()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296}}
+function sky(){
+  const [g,w,h]=canvas('sky'),rnd=randomSeed(392);
+  const small=w<745, cx=w<500?w*.825:Math.min(w*.83,w/2+398), scale=w<500?.80:1;
+  const glow=g.createRadialGradient(cx,0.66*h,0,cx,h*.66,w*.48);
+  glow.addColorStop(0,'#5385b8');glow.addColorStop(.47,'#254f81');glow.addColorStop(1,'#102b5000');g.fillStyle=glow;g.fillRect(0,0,w,h);
+  function star(x,y,r,col){
+    g.fillStyle=col;g.beginPath();for(let j=0;j<8;j++){
+      const s=j%2?.25:1;g.lineTo(x+Math.cos(Math.PI*j/4)*r*s*.79,y+Math.sin(Math.PI*j/4)*r*s);
+    }g.closePath();g.fill();
+  }
+  function line(x,y,X,Y,col,thick){
+    g.strokeStyle=col;g.lineWidth=thick;g.beginPath();g.moveTo(x,y);g.lineTo(X,Y);g.stroke();
+  }
+  for(let j=0;j<Math.floor(w*.32);j++){
+    const x=rnd()*w,y=rnd()*h,r=rnd();
+    g.globalAlpha=(x<w*.56?.20:.76)*(.25+rnd()*.75);
+    if(r>.96)star(x,y,3+rnd()*4,'#edf4ff');else {g.fillStyle='#ecf6ff';g.beginPath();g.arc(x,y,r*1.45,0,7);g.fill()}
+  }g.globalAlpha=1;
+  function pine(x,y,H,c,ice,festive=false){
+    g.save();g.translate(x,y);g.scale(H/150,H/150);
+    line(0,0,0,-147,c,3);g.lineCap='round';
+    for(let j=1;j<=26;j++){
+      const Y=-146+5.19*j;
+      for(let s of [-1,1]){
+        const W=(3+j*1.79)*(.67+.38*rnd()),slope=5+j*.61;
+        for(let i=0;i<6;i++){
+          let len=W*(.35+.67*rnd()),bend=slope*(.58+.67*rnd());
+          let xx=len*s,yy=Y+bend;
+          line(0,Y,xx,yy,c,2.3);
+          for(let k=0;k<6;k++){
+            const f=.18+k*.145;
+            line(xx*f,Y+bend*f,xx*f+s*(1+len*.16),Y+bend*f+3+rnd()*6,c,1.65);
+          }
+        }
+        if(ice){
+          g.globalAlpha=festive?.82:.6;
+          for(let k=0;k<7;k++){
+            const f=.2+.82*rnd(),L=1.6+rnd()*5;
+            line(s*W*f,Y+slope*f-1,s*W*f-s*L,Y+slope*f-1-L*.4,ice,.8+rnd()*1.35);
+          }g.globalAlpha=1;
+        }
+      }
+    }
+    if(festive){
+      for(let i=1;i<=5;i++){
+        const W=4+i*6.9,Y=-147+i*23;
+        g.strokeStyle='#cbdcf0a3';g.lineWidth=.75;g.beginPath();g.moveTo(-W,Y);g.quadraticCurveTo(0,Y+22,W,Y+4);g.stroke();
+        for(let k=0;k<=i+3;k++){
+          let f=k/(i+3),X=-W+2*W*f,Y1=Y+44*f*(1-f)+4*f*f;
+          const red=(k+i)%3===0;g.fillStyle=red?'#ff6370':'#fff6e7';g.shadowColor=red?'#fd304b':'#def4ff';g.shadowBlur=5;g.beginPath();g.arc(X,Y1,red?2.25:1.36,0,7);g.fill();g.shadowBlur=0;
+        }
+      }
+      g.shadowBlur=10;g.shadowColor='#fff1c8';star(0,-150,10,'#fff5d6');star(0,-150,6,'#fff');g.shadowBlur=0;
+    }g.restore();
+  }
+  const L=small?w*.56:Math.max(w*.405,cx-500);
+  for(let k=0;k<3;k++){
+    const hill=x=> h-(12+10*k+12*Math.sin(x/74+k*1.3))*Math.min(1,(x-L)/112)-14*k*Math.max(0,(x-cx)/200);
+    const col=['#456d9abd','#305580','#193e67'][k];
+    g.beginPath();g.moveTo(L,h);for(let x=L;x<=w+5;x+=3)g.lineTo(x,hill(x));g.lineTo(w,h);g.fillStyle=col;g.fill();
+    for(let x=L+14;x<w+6;x+=9+rnd()*15){
+      pine(x,hill(x)+5,(13+rnd()*25+k*8)*Math.min(1,(x-L)/140),col);
+    }
+  }
+  for(const [dx,H] of [[-184,59],[-129,78],[-78,104],[76,103],[121,72],[180,130],[245,95]]){
+    const x=cx+dx*scale;if(x>L+15)pine(x,h+6,H*scale,'#153858','#82abd2');
+  }
+  pine(cx,h+3,Math.min(h-19,180)*scale,'#092947','#b9d8ed',true);
+  g.fillStyle='#97badd';g.beginPath();g.moveTo(L,h);g.quadraticCurveTo(cx-10,h-22,w,h-3);g.lineTo(w,h);g.fill();
+  g.fillStyle='#cfdeee';g.beginPath();g.moveTo(L,h);g.quadraticCurveTo(cx+20,h-10,w,h-13);g.lineTo(w,h);g.fill();
+  for(let j=0;j<w*.075;j++){g.fillStyle='#fff9';g.beginPath();g.arc(L+rnd()*(w-L),rnd()*h,1.2*rnd()+.3,0,7);g.fill()}
+}
+</script>
+<script id="model">
+'use strict';
+// Integer numerator and denominator are kept separate at each sampling time.
+// Accepted inputs and the 10 s limit keep all integer operations below 2^53.
+const A=Math.log(3);
+function gcd(n,d){while(d){let t=n%d;n=d;d=t}return n}
+function rational(n,d){const g=gcd(n,d);return [n/g,d/g]}
+function repr([n,d]){return d===1?String(n):n+'/'+d}
+function parseState(s){
+  s=s.trim();let a=s.match(/^(\d{1,9})\s*\/\s*(\d{1,9})$/),n,d;
+  if(a){n=+a[1];d=+a[2]}
+  else if(/^(?:[01](?:\.\d{0,9})?|\.\d{1,9})$/.test(s)){
+    let [i,dec='']=s.split('.');d=10**dec.length;n=Number(i)*d+Number(dec);
+  } else return null;
+  return d>0&&n<=d?rational(n,d):null;
+}
+function flow(x,v,t){return v===0?x*Math.exp(A*t):x+(x-1)*Math.expm1(A*t)}
+function fixed([n,d],N,flip=-1){
+  let bits=[],seg=[],last=[n,d],exit=null;
+  for(let k=0;k<N;k++){
+    let u=2*n<=d?0:1, v=k===flip?1-u:u, next=3*n-2*v*d;
+    let stop=next<0||next>d;
+    let duration=stop?Math.log(d/(v?d-n:n))/A:1;
+    let end=stop?1-v:next/d;
+    seg.push({t:k,x:n/d,v,u,dt:duration,end});
+    bits.push(u);
+    if(stop){exit=k+duration;break}
+    n=next;last=rational(n,d);
+  }
+  return {bits,seg,exit,last,safe:exit===null};
+}
+function trigger([n,d],N){
+  let x=n/d,t=0,v=2*n<=d?0:1,seg=[];
+  while(t<N-1e-12){
+    const r=v?1-x:x, time=r===0?Infinity:Math.log(.75/r)/A;
+    const dt=Math.min(time,N-t),end=dt===time?(v?.25:.75):flow(x,v,dt);
+    seg.push({t,x,v,u:v,dt,end});t+=dt;v=1-v;x=end;
+  }return {seg,exit:null,safe:true};
+}
+function ranges(N){
+  const levels=[[[0,1]]];
+  for(let i=1;i<=N;i++){
+    const k=levels[i-1],shift=2*3**(i-1);
+    levels.push(k.concat(k.map(([s,t])=>[s+shift,t+shift])));
+  }return levels;
+}
+function trial([n,d],N,p,rnd){
+  for(let k=0;k<N;k++){
+    const v=(2*n<=d?0:1) ^ (rnd()<p?1:0);
+    n=3*n-2*v*d;if(n<0||n>d)return false;
+  }return true;
+}
+function canCertify(N,errorPercent,epsilonPercent){
+  // Compare probabilities before rounding, including exact threshold equality.
+  return BigInt(100-errorPercent)**BigInt(N)>=BigInt(epsilonPercent)*100n**BigInt(N-1);
+}
+function evaluate(q,N,p){
+  const base=fixed(q,N),prob=base.safe?(1-p)**N:0;
+  return {base,prob};
+}
+</script>
+<script>
+'use strict';
+let q=[1,4],N=6,p=.05,flip=2,compare=false,b,red,ev,levels,prob,geom,plot,trials=null;
+const pct=x=>(100*x).toFixed(2)+'%';
+const blue='#1757ad',crimson='#bd2345',ink='#112f53',label='#526b88',purple='#7b428c';
+function stroke(g,x,y,X,Y,c,l=1,d=[]){
+  g.beginPath();g.strokeStyle=c;g.lineWidth=l;g.setLineDash(d);g.moveTo(x,y);g.lineTo(X,Y);g.stroke();g.setLineDash([]);
+}
+function txt(g,s,x,y,c=label,align='center',font='12px system-ui'){
+  g.fillStyle=c;g.textAlign=align;g.textBaseline='middle';g.font=font;g.fillText(s,x,y)
+}
+function mark(g,x,y,c,r=3.8,fill='#fff'){
+  g.beginPath();g.arc(x,y,r,0,2*Math.PI);g.fillStyle=fill;g.fill();g.strokeStyle=c;g.lineWidth=2;g.stroke()
+}
+function graph(hover=null){
+  const [g,w,h]=canvas('path'),L=39,R=w-15,U=20,B=h-39,
+  X=t=>L+(R-L)*t/N,Y=x=>B-(B-U)*x;plot={L,R};
+  g.fillStyle='#f3f8ff';g.fillRect(L,U,R-L,B-U);
+  for(let j=0;j<=4;j++){
+    const y=Y(j/4);
+    stroke(g,L,y,R,y,j%4===0?'#b5cbdf':'#d9e5f3',1,j%4===0?[]:[3,3]);
+    txt(g,['0','0.25','0.5','0.75','1'][j],L-8,y,label,'right','11px system-ui');
+  }
+  for(let k=0;k<=N;k++){
+    const x=X(k);stroke(g,x,U,x,B,'#d7e2f0',1,k>0&&k<N?[3,3]:[]);
+    txt(g,k,x,B+14,label,'center','11px system-ui');
+  }
+  txt(g,'x(t)',L-8,U-13,ink,'right','italic 13px Georgia');
+  txt(g,'Time (s)',(L+R)/2,B+32,ink,'center','12px system-ui');
+  function draw(curve,c,dash,start=0){
+    curve.seg.forEach((s,i)=>{
+      if(i<start)return;
+      g.beginPath();g.moveTo(X(s.t),Y(s.x));
+      for(let j=1;j<=60;j++){let t=s.dt*j/60;g.lineTo(X(s.t+t),Y(j===60?s.end:flow(s.x,s.v,t)))}
+      g.setLineDash(dash);g.lineWidth=c===blue?2.7:2.45;g.strokeStyle=c;g.stroke();g.setLineDash([]);
+    });
+  }
+  function endTag(curve,c){
+    if(curve.exit===null)return;
+    const x=X(curve.exit),y=Y(curve.seg.at(-1).end),top=y<U+2;
+    const s='Exit '+curve.exit.toFixed(3)+' s';
+    let tx=Math.max(L+40,Math.min(x,R-40)),ty=top?y-11:y-14;
+    g.fillStyle=c===blue?'#e0eeff':'#fff1f3';g.fillRect(tx-40,ty-8,80,16);
+    txt(g,s,tx,ty,c,'center','600 11px system-ui');
+    mark(g,x,y,c,4,c);
+  }
+  draw(b,blue,[]);
+  if(red)draw(red,crimson,[6,4],flip);
+  if(compare)draw(ev,purple,[2.8,4.2]);
+  for(const s of b.seg)mark(g,X(s.t),Y(s.x),blue);
+  if(b.safe)mark(g,X(N),Y(b.seg.at(-1).end),blue);
+  if(!b.safe)endTag(b,blue);if(red)endTag(red,crimson);
+  if(hover!==null){
+    const t=Math.max(0,Math.min(N,(hover-L)*N/(R-L))),x=X(t);
+    stroke(g,x,U,x,B,'#5c7ba7',1.2,[3,3]);
+    const values=[['t = '+t.toFixed(3)+' s',ink]];
+    for(let [curve,c,title] of [[b,blue,'Clock'],[red,crimson,'Flip'],[compare&&ev,purple,'Event']]){
+      if(!curve)continue;
+      let s=curve.seg.find(s=>s.t<=t&&t<=s.t+s.dt+1e-14);let val='exited';
+      if(s){const x1=flow(s.x,s.v,t-s.t);val=x1.toFixed(4);mark(g,x,Y(x1),c,3)}
+      values.push([title+'  '+val,c]);
+    }
+    const ax=x>(L+R)/2?x-113:x+6;
+    g.fillStyle='#fffffff2';g.strokeStyle='#cbd9e7';g.lineWidth=1;g.beginPath();g.roundRect(ax,U+6,108,values.length*18+10,5);g.fill();g.stroke();
+    values.forEach(([v,c],i)=>txt(g,v,ax+8,U+20+i*18,c,'left','600 11px system-ui'));
+  }
+}
+function bandGraph(){
+  const c=$('bands');c.style.height=48+N*23+'px';
+  const [g,w,h]=canvas('bands'),left=42,right=w-13,D=right-left,top=12;
+  geom={left,right,top,D};const toX=x=>left+x*D;
+  levels.forEach((row,k)=>{
+    const y=top+k*23;
+    txt(g,'K'+String(k).split('').map(v=>'₀₁₂₃₄₅₆₇₈₉'[v]).join(''),left-12,y,ink,'right','italic 15px Georgia');
+    g.fillStyle='#f2f5fa';g.fillRect(left,y-4,D,8);
+    const den=3**k;
+    g.fillStyle=k===N?'#11386b':k===0?'#93b7dc':'#3878be';
+    for(const [s,t] of row)g.fillRect(toX(s/den),y-4,Math.max(.7,D*(t-s)/den),8);
+  });
+  const value=q[0]/q[1], xx=toX(value);
+  stroke(g,xx,0,xx,h-24,crimson,1.5,[3,2]);
+  for(let k=0;k<=N;k++){
+    if(!b.safe&&k>b.bits.length-1)break;
+    mark(g,xx,top+k*23,crimson,3,'#fff');
+  }
+  for(const [v,s] of [[0,'0'],[1/3,'1/3'],[2/3,'2/3'],[1,'1']])txt(g,s,toX(v),h-10);
+  txt(g,'x₀',xx,h-11,crimson,'center','bold italic 14px Georgia');
+  if([0,1/3,2/3,1].some(v=>Math.abs(v-value)*D<26)){
+    g.clearRect(0,h-21,w,21);
+    for(const [v,s] of [[0,'0'],[1/3,'1/3'],[2/3,'2/3'],[1,'1']])txt(g,s,toX(v),h-10,Math.abs(v-value)<1e-12?crimson:label);
+  }
+  c.setAttribute('aria-label','The viable set after '+N+' seconds contains '+2**N+' intervals. The chosen state '+repr(q)+(b.safe?' is viable.':' is outside the viable set.'));
+}
+function rangesFill(){
+  for(let id of ['position','n','p','confidence']){
+    const e=$(id);e.style.setProperty('--pct',100*(+e.value-e.min)/(e.max-e.min)+'%');
+  }
+}
+function detail(){
+  $('clock').setAttribute('aria-pressed',String(!compare));$('event').setAttribute('aria-pressed',String(compare));
+  $('eventName').hidden=!compare;$('comparison').hidden=!compare;
+  if(compare){
+    const same=q[0]===0||q[0]===q[1]||4*q[0]===q[1]||4*q[0]===3*q[1];
+    $('comparison').textContent='With ideal continuous sensing and no errors, switching at ¼ and ¾ keeps every start safe. '+(same?'The two paths coincide here. Try 1/2 to separate them.':'The statistics above refer to the fixed clock.');
+  }
+  red=flip<0?null:fixed(q,N,flip);
+  $('legendRed').hidden=!red;$('redName').textContent=red?'Flip at hold '+(flip+1):'';
+  const area=$('bits');area.replaceChildren();
+  let title=document.createElement('span');title.className='label';title.textContent='Command bits';area.append(title);
+  b.bits.forEach((bit,i)=>{
+    let btn=document.createElement('button');btn.textContent=bit;
+    btn.setAttribute('aria-pressed',String(i===flip));
+    btn.title='Flip hold '+(i+1)+' from '+bit+' to '+(1-bit);
+    btn.setAttribute('aria-label',btn.title);
+    btn.onclick=()=>{flip=i===flip?-1:i;detail();area.children[i+1].focus({preventScroll:true})};area.append(btn);
+  });
+  if(flip>=0){const clear=document.createElement('button');clear.className='clear';clear.textContent='Clear flip';clear.onclick=()=>{flip=-1;detail()};area.append(clear)}
+  const desc=b.safe?'The error-free path stays safe.':'Even with perfect actuation, exit occurs at '+b.exit.toFixed(4)+' s.';
+  let info=' Select a bit to reverse it.';
+  if(red){
+    const bit=b.bits[flip];
+    const same=!b.safe&&Math.abs(b.exit-red.exit)<1e-10;
+    info=' <em>Forcing '+bit+' → '+(1-bit)+' on hold '+(flip+1)+(same?' also gives exit at ':' gives exit at ')+red.exit.toFixed(4)+' s.</em> Select another bit to test it.';
+  }
+  $('outcome').innerHTML=desc+info;
+  $('path').setAttribute('aria-label',desc+' '+$('outcome').textContent.slice(desc.length));
+  graph();
+}
+function confidence(){
+  const e=+$('confidence').value,ok=canCertify(N,+$('p').value,e);
+  $('eps').textContent=e+'%';
+  $('decision').innerHTML=(ok?'<strong>The Cantor set.</strong>':'<strong class="low">No nonempty set.</strong>')+
+  ' For '+N+' hold'+(N===1?'':'s')+', the maximum confidence is '+pct((1-p)**N)+'. '+
+  (ok?'Each Cantor start can stay in the set at every tick with that probability.':'Lower the required confidence or reduce the risk per hold.');
+  rangesFill();
+}
+$('confidence').oninput=confidence;
+function render(){
+  N=+$('n').value;p=+$('p').value/100;
+  ({base:b,prob}=evaluate(q,N,p));ev=trigger(q,N);levels=ranges(N);
+  if(flip>=b.bits.length)flip=b.bits.length-1;
+  $('nv').textContent=N+' s';$('pv').textContent=$('p').value+'%';
+  $('position').value=Math.round(q[0]/q[1]*1000);
+  $('position').setAttribute('aria-valuetext',repr(q));
+  rangesFill();
+  for(let btn of document.querySelectorAll('[data-x]')){
+    const match=repr(q)===btn.dataset.x;btn.classList.toggle('chosen',match);btn.setAttribute('aria-pressed',String(match))
+  }
+  $('pieces').textContent=2**N;$('len').textContent=pct((2/3)**N)+' of [0, 1]';
+  $('prob').textContent=pct(prob);$('risk').textContent=pct(1-prob);
+  $('probHint').textContent='Over '+N+' second'+(N>1?'s':'');
+  $('riskHint').textContent=b.safe?'At least one flip':'No viable input path';
+  $('membership').innerHTML='<strong>x₀ = '+repr(q)+'</strong> '+(b.safe?'belongs to the '+N+'-second viable set.':'falls outside the viable set at step '+b.bits.length+'.');
+  $('forever').textContent=p===0?'As N grows, the surviving sets approach the Cantor set.':'With independent flips, the probability of staying safe forever is zero.';
+  $('mc').textContent='Compare simulation with the exact probability.';trials=null;
+  detail();bandGraph();confidence();
+}
+function setX(r){
+  q=r;$('x').value=repr(q);$('warning').hidden=true;$('x').removeAttribute('aria-invalid');render();
+}
+function chosenX(){
+  const r=parseState($('x').value);
+  if(r){setX(r);return true}
+  $('warning').hidden=false;$('x').setAttribute('aria-invalid','true');$('warning').textContent='Use a fraction or decimal in [0, 1], up to 9 digits per part. Still showing '+repr(q)+'.';return false
+}
+$('x').addEventListener('change',chosenX);
+$('x').addEventListener('keydown',e=>{if(e.key==='Enter')$('x').blur();if(e.key==='Escape')setX(q)});
+$('position').oninput=e=>setX(rational(+e.target.value,1000));
+$('n').oninput=render;$('p').oninput=render;
+$('reset').onclick=()=>{$('n').value=6;$('p').value=5;$('confidence').value=70;compare=false;flip=2;setX([1,4])};
+document.querySelectorAll('[data-x]').forEach(btn=>btn.onclick=()=>setX(parseState(btn.dataset.x)));
+$('clock').onclick=()=>{compare=false;detail()};
+$('event').onclick=()=>{compare=true;detail()};
+$('method').onclick=()=>{$('theory').showModal();$('theory').scrollTop=0};
+$('close').onclick=()=>$('theory').close();
+$('theory').onclick=e=>{if(e.target===$('theory'))$('theory').close()};
+$('run').onclick=()=>{
+  let count=0;for(let i=0;i<10000;i++)if(trial(q,N,p,Math.random))count++;
+  trials=count;$('mc').textContent=count.toLocaleString('en-US')+' safe out of 10,000 ('+pct(count/10000)+'). Exact '+pct(prob)+'.';
+};
+$('pick').onclick=()=>{
+  const row=levels[N], seg=row[Math.floor(Math.random()*row.length)];setX(rational(4*seg[0]+1,4*3**N));
+};
+$('bands').onclick=e=>{
+  const {left,top,D}=geom, rect=e.currentTarget.getBoundingClientRect();
+  const v=Math.min(1,Math.max(0,(e.clientX-rect.left-left)/D));
+  let k=Math.min(N,Math.max(0,Math.round((e.clientY-rect.top-top)/23)));
+  const row=levels[k], den=3**k;
+  const seg=row.reduce((a,b)=>Math.abs(b[0]+.5-v*den)<Math.abs(a[0]+.5-v*den)?b:a);
+  if(v*den>=seg[0]-3*den/D&&v*den<=seg[1]+3*den/D)setX(rational(4*seg[0]+1,4*den));
+  else setX(rational(Math.round(v*1000000),1000000));
+};
+$('path').onpointermove=e=>graph(e.clientX-e.currentTarget.getBoundingClientRect().left);
+$('path').onpointerdown=$('path').onpointermove;$('path').onpointerleave=()=>graph();
+$('export').onclick=()=>{
+  const rows=[['initial_state','initial_fraction','confidence','sampled_PCIS','horizon_s','flip_probability','exact_safety','viable_intervals','viable_length','safe_trials_of_10000','trace','hold','t_start_s','t_stop_s','x_start','x_stop','sent','applied','exit_boundary']];
+  for(const [name,curve] of [['fixed_clock',b],['forced_flip',red],['ideal_event',compare?ev:null]]){
+    if(!curve)continue;
+    curve.seg.forEach((s,i)=>rows.push([q[0]/q[1],repr(q),+$('confidence').value/100,canCertify(N,+$('p').value,+$('confidence').value)?'Cantor':'empty',N,p,prob,2**N,(2/3)**N,trials??'',name,i+1,s.t,s.t+s.dt,s.x,s.end,s.u,s.v,!curve.safe&&i===curve.seg.length-1?1:0]));
+  }
+  const url=URL.createObjectURL(new Blob([rows.map(row=>row.join(',')).join('\r\n')],{type:'text/csv;charset=utf-8'}));
+  const link=document.createElement('a');link.href=url;link.download='cantor-trajectory.csv';document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),2000);
+};
+window.addEventListener('resize',()=>{sky();graph();bandGraph()});
+sky();render();
+</script>
+</body></html>
