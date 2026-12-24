@@ -2,18 +2,18 @@
 
 [**Open the app**](https://shubhobratarudra.github.io/Christmas-with-Cantor/) · For offline use, open `index.html` in a browser.
 
-Can one bit of feedback keep a continuous state in $[0,1]$? Try **1/2** and switch on **Compare switching**. The fixed clock allows the state to leave after 0.6309 s. The ideal controller switches earlier and stays safe.
+Can one bit of feedback keep a continuous state in $[0,1]$? Try **1/2** and switch on **Overlay event-triggered law**. The fixed clock allows the state to leave after 0.6309 s. The ideal controller switches earlier and stays safe.
 
 ## Reading the display
 
 | Panel | What to try |
 | --- | --- |
-| Controls | Enter a fraction or decimal, then vary the horizon and the flip probability per one-second hold. **Reset** restores the example. |
-| Trajectory | Blue shows the error-free clock. Each button sits beneath its own hold. Select a bit to force a reversal in red, then select it again to clear it. The dotted curve shows ideal switching. Hover or touch to read values. |
-| Safety | Blue and red give exact fixed-clock probabilities. **Run 10,000 trials** estimates the blue share. The forced flip and ideal overlay only affect the plot. |
-| Viable starts | Each row $K_n$ shows starts safe for $n$ holds under correct actuation. The vertical marker tracks $x_0$. Select a band or gap to explore it. **Shuffle** selects a viable start. The figures show the interval count and total length as a percentage of $[0,1]$. |
+| System Parameters | Enter a fraction or decimal, then vary the horizon and the flip probability per one-second hold. **Reset** restores the example. |
+| Continuous-Time Trajectory | Solid blue shows error-free periodic hold. Select a fault button beneath its hold to force a reversal (dashed crimson); select it again to clear it. The dotted teal overlay shows the ideal event-triggered law. Hover, touch or use the arrow keys on the focused plot to inspect values. |
+| Probabilistic Safety | Blue and crimson show the exact safety and exit probabilities. **Monte Carlo verification ($M=10^4$)** estimates the safety probability. The forced flip and event-triggered overlay only affect the plot. |
+| Viable Set Hierarchy $K_k$ | Each row $K_k$ shows starts safe for $k$ holds under correct actuation. The vertical marker tracks $x_0$. Select a band or gap to explore it, or focus the plot and use the arrow keys. **Sample $x_0\in K_N$** selects a viable start. The figures show the interval count and total length as a percentage of $[0,1]$. |
 
-The **confidence** slider sets the required probability of remaining in the same set at each clock tick. The marker shows the maximum. At the default settings, try 73% and then 74%. The largest sampled invariant set changes from the Cantor set to the empty set. This test concerns the entire set, independently of the selected initial state.
+The **Threshold $\epsilon$** slider specifies the required probability of safety throughout $N$ holds. The capacity marker locates $(1-p)^N$ within the selectable range; below 1% it is off-scale. At the default settings, try 73% and then 74%. The $N$-step $\epsilon$-safe set changes from $K_N$ to the empty set, whilst the maximal sampled $N$-step $\epsilon$-PCIS changes from $C$ to the empty set. These set-level tests are independent of the selected initial state.
 
 **CSV** exports the experiment settings, trajectory segments and latest trial count. All calculations run locally.
 
