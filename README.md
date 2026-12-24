@@ -1,16 +1,21 @@
 # Christmas with Cantor
 
-Can a one-bit controller keep a continuous state in [0, 1]? Try two starting points. At 1/4, a correct sequence of bits produces a periodic orbit. At 1/2, even a perfect actuator cannot wait a whole second before switching.
+[**Open the app**](https://shubhobratarudra.github.io/Christmas-with-Cantor/) · For offline use, open `index.html` in a browser.
 
-Open **index.html** in a current browser. Everything runs locally. There are no packages to install, no external scripts and no uploads.
+Can one bit of feedback keep a continuous state in $[0,1]$? Try **1/2** and switch on **Compare switching**. The fixed clock allows the state to leave after 0.6309 s. The ideal controller switches earlier and stays safe.
 
-## A short experiment
+## Reading the display
 
-1. Start with 1/4 and a 5% chance of a bit reversal. Select a command bit to see the time of first exit. The red curve is a forced error.
-2. Run 10,000 random trials to compare with the exact six-second safety probability of 73.5091890625%.
-3. Set the initial state to 1/2. Select **Compare switching**. The continuously monitored controller changes command before the next clock tick.
-4. Raise the confidence requirement from 70% to 74% with the original six-second horizon and 5% risk. The largest nonempty sampled invariant set disappears.
-5. Export the active trajectory segments and experiment settings as a CSV file.
+| Panel | What to try |
+| --- | --- |
+| Controls | Enter a fraction or decimal, then vary the horizon and the flip probability per one-second hold. **Reset** restores the example. |
+| Trajectory | Blue shows the error-free clock. Each button sits beneath its own hold. Select a bit to force a reversal in red, then select it again to clear it. The dotted curve shows ideal switching. Hover or touch to read values. |
+| Safety | Blue and red give exact fixed-clock probabilities. **Run 10,000 trials** estimates the blue share. The forced flip and ideal overlay only affect the plot. |
+| Viable starts | Each row $K_n$ shows starts safe for $n$ holds under correct actuation. The vertical marker tracks $x_0$. Select a band or gap to explore it. **Shuffle** selects a viable start. The figures show the interval count and total length as a percentage of $[0,1]$. |
+
+The **confidence** slider sets the required probability of remaining in the same set at each clock tick. The marker shows the maximum. At the default settings, try 73% and then 74%. The largest sampled invariant set changes from the Cantor set to the empty set. This test concerns the entire set, independently of the selected initial state.
+
+**CSV** exports the experiment settings, trajectory segments and latest trial count. All calculations run locally.
 
 ## Continuous plant, sampled control
 
@@ -43,10 +48,11 @@ $$
 V_N(x)=\mathbf{1}_{K_N}(x) (1-p)^N.
 $$
 
-For a positive confidence level $\epsilon$, the set of initial states meeting the threshold for safety in $Q$ is $K_N$ when $\epsilon\le (1-p)^N$ and empty otherwise. A probabilistic controlled invariant set (PCIS) must instead keep each of its own initial states inside itself at every sample with the specified probability. For $N\ge1$, positive confidence implies each point has a successor in the set. Iteration places every such point in $C$. The unique safe successor of a Cantor point is again in $C$. Hence the largest sampled $N$-step PCIS is $C$ when $\epsilon\le(1-p)^N$. Above this threshold no nonempty set qualifies. With any positive independent flip risk, safety for an infinite horizon has probability zero.
+For a positive confidence level $\epsilon$, the set of initial states meeting the threshold for safety in $Q$ is $K_N$ when $\epsilon\le (1-p)^N$ and empty otherwise. A probabilistic controlled invariant set (PCIS) must keep each of its own initial states inside itself at every sample with the specified probability. For $N\ge1$, positive confidence implies each point has a successor in the set. Iteration places every such point in $C$. The unique safe successor of a Cantor point is again in $C$. Hence the largest sampled $N$-step PCIS is $C$ when $\epsilon\le(1-p)^N$. Above this threshold no nonempty set qualifies. With any positive independent flip risk, safety for an infinite horizon has probability zero.
 
 ## Checks
 
-- Run **node test.cjs** with Node.js. It reads the numerical engine directly from the HTML and checks 4,092 interval endpoints, 39,560 independent Bellman comparisons, all 64 six-bit error histories, threshold equality and continuous crossings.
-- Evaluate **verify.wl** in Wolfram Language for an independent symbolic check. The zero residuals verify the ODE, initial value, general sample map and one-second update. The two-step set is $[0,1/9]\cup[2/9,1/3]\cup[2/3,7/9]\cup[8/9,1]$. For a reversed third command from 1/4, the first exit time is $2+\ln(4/3)/\ln(3)$ seconds.
+- At the default $x_0=1/4$, the samples alternate between $1/4$ and $3/4$. For $p=0.05$ and six holds the exact safety probability is $0.95^6=0.735091890625$.
+- Run `node test.cjs` with Node.js. It reads the numerical engine directly from the HTML and checks 4,092 interval endpoints, 39,560 independent Bellman comparisons, all 64 six-bit error histories, threshold equality and continuous crossings.
+- Evaluate `verify.wl` in Wolfram Language for an independent symbolic check. The zero residuals verify the ODE, initial value, general sample map and one-second update. The two-step set is $[0,1/9]\cup[2/9,1/3]\cup[2/3,7/9]\cup[8/9,1]$. For a reversed third command from 1/4, the first exit time is $2+\ln(4/3)/\ln(3)$ seconds.
 - The browser computes sample membership with integer numerators and denominators. Fine bands are limited by pixel resolution. The simulation uses new random draws each time. CSV times are in seconds, probabilities are fractions and a 1 in the exit column marks a segment ending at first exit.
